@@ -5,7 +5,7 @@
 
 An interactive **Streamlit** dashboard that makes renewable energy integration in the German grid easy to read for non-technical stakeholders: how much wind and solar is produced, how it compares to demand, and when and where feed-in has to be curtailed.
 
-> The data is **synthetic**: one year (2025) of hourly values for the four German TSO control areas (TenneT, 50Hertz, Amprion, TransnetBW), generated with realistic seasonal and daily patterns. It is created automatically on first run.
+> The data is **real**: one year (2019) of hourly wind, solar and demand values for the four German TSO control areas (TenneT, 50Hertz, Amprion, TransnetBW), from the ENTSO-E Transparency Platform via [Open Power System Data](https://data.open-power-system-data.org/time_series/) (CC BY 4.0). Only curtailment is modelled, see below.
 
 ![Streamlit dashboard with KPI cards, monthly generation mix, renewable share by zone and curtailment profile](docs/dashboard.png)
 
@@ -20,15 +20,16 @@ An interactive **Streamlit** dashboard that makes renewable energy integration i
 
 A sidebar filter lets you compare any combination of TSO zones.
 
-## 🧮 How the Data Is Modelled
+## 🧮 Where the Data Comes From
 
-`src/pipeline.py` builds the hourly time series per TSO zone:
+`src/pipeline.py` builds the hourly series per TSO zone from `data/raw/opsd_tso_2019.csv`, a committed extract of the OPSD time series (UTC timestamps, 8,760 hours per zone):
 
-- **Solar**: daily sine curve peaking at midday, stronger in summer, scaled by zone
-- **Wind**: beta-distributed output with a winter peak, highest in the northern zones (TenneT, 50Hertz)
-- **Demand**: daily load cycle with random variation
-- **Curtailment**: triggered when renewable feed-in exceeds 115 % of demand
-- **Residual load**: demand minus renewable feed-in actually used
+- **Solar, wind, demand**: measured values (actual generation and actual total load)
+- **Total renewable, residual load, renewable share**: derived from those
+- **Curtailment**: **modelled**. Actual curtailment is not in the OPSD data, so it is estimated as 40 % of the renewable feed-in above 115 % of the zone's demand
+- Wind uses the zone's total where available; Amprion and TransnetBW have onshore wind only
+
+Re-download the source with `python -m src.pipeline --refresh`.
 
 ## 📈 Power BI Version
 
@@ -44,6 +45,16 @@ Open `Renewable_Energy.pbip` in Power BI Desktop and click **Refresh**. See the
 [Power BI guide](Renewable_PowerBI/README.md) for setup, expected figures and all report pages.
 The committed CSVs in `data/processed/` can be rebuilt with `python -m src.export_powerbi`.
 
+## 📚 Dataset
+
+| | |
+|---|---|
+| **Name** | Open Power System Data "Time series" package: actual solar and wind generation and actual total load per German TSO control area, from the ENTSO-E Transparency Platform |
+| **Source** | https://data.open-power-system-data.org/time_series/ |
+| **Period and grain** | 1 Jan to 31 Dec 2019, hourly (UTC), TenneT, 50Hertz, Amprion, TransnetBW |
+| **License** | CC BY 4.0 (credit ENTSO-E and Open Power System Data) |
+| **In this repo** | `data/raw/opsd_tso_2019.csv` (the extract) and `data/processed/` (Power BI tables). Curtailment is the only modelled field. |
+
 ## 🚀 Quickstart
 
 ```bash
@@ -54,7 +65,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-On the first start the dataset is generated to `data/renewable_energy_timeseries.parquet` (about 35,000 rows).
+On the first start the dataset is built from the committed extract into `data/renewable_energy_timeseries.parquet` (about 35,000 rows).
 
 Or run the dashboard with Docker, then open http://localhost:8501:
 

@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-from src.pipeline import generate_renewable_dataset
+from src.pipeline import build_renewable_dataset
 
 st.set_page_config(
     page_title="German Energiewende Grid Monitor",
@@ -16,7 +16,7 @@ DATA_PATH = "data/renewable_energy_timeseries.parquet"
 @st.cache_data
 def load_data():
     if not os.path.exists(DATA_PATH):
-        generate_renewable_dataset()
+        build_renewable_dataset()
     df = pd.read_parquet(DATA_PATH)
     df["timestamp"] = pd.to_datetime(df["timestamp"])
     df["month"] = df["timestamp"].dt.to_period("M").astype(str)
