@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.pipeline import generate_renewable_dataset
+from src.pipeline import build_renewable_dataset
 
 OUTPUT = Path("data/processed")
 
@@ -34,7 +34,7 @@ def build_star_schema(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def export() -> None:
-    tables = build_star_schema(generate_renewable_dataset())
+    tables = build_star_schema(build_renewable_dataset())
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():
         table.to_csv(OUTPUT / f"{name}.csv", index=False, date_format="%Y-%m-%d", lineterminator="\n")

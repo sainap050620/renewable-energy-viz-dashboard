@@ -2,7 +2,7 @@
 
 A Power BI rebuild of the Streamlit dashboard in this repo, on a star schema
 (`fact_generation` + `dim_date`, `dim_zone`) exported by `python -m src.export_powerbi`.
-The data is **synthetic** (hourly values for 2025).
+The data is **real** (hourly ENTSO-E values for 2019 via Open Power System Data); only curtailment is modelled.
 
 | Layer | What it contains |
 |---|---|
@@ -19,7 +19,7 @@ The data is **synthetic** (hourly values for 2025).
 2. Open `Renewable_Energy.pbip`.
 3. A PBIP stores no data, so click **Refresh**. When asked how to connect to
    `raw.githubusercontent.com`, choose **Anonymous**. The default address reads the files on the `main` branch.
-   If Power BI then asks for **privacy levels**, choose **Public** (the data is public and synthetic)
+   If Power BI then asks for **privacy levels**, choose **Public** (the data is public)
    and click **Save**.
 4. To load local files instead: Home, Transform data, Manage parameters, set `DataBaseUrl`
    to the full path of `data\\processed` in your clone.
@@ -32,18 +32,22 @@ then paste the measures from `DAX_measures.dax`.
 
 ## Expected figures (no filters)
 
-Renewable generation **278,630 GWh**, curtailed **1,403 GWh** (loss **0.50%**), average renewable share
-**38.4%**, average residual load **11,268 MW**, zone-hours with curtailment **964**.
+Renewable generation **165,716 GWh**, curtailed **509 GWh** (loss **0.31%**), average renewable share
+**32.9%**, average residual load **9,363 MW**, zone-hours with curtailment **811**.
 
 | TSO zone | Generation GWh | Share of generation | Curtailed GWh | Loss % | Avg renewable share |
 |---|---|---|---|---|---|
-| TenneT | 114,176 | 41.0% | 1,379 | 1.21% | 61.9% |
-| Amprion | 62,366 | 22.4% | 5 | 0.01% | 32.9% |
-| 50Hertz | 62,335 | 22.4% | 18 | 0.03% | 36.5% |
-| TransnetBW | 39,753 | 14.3% | 0 | 0.00% | 22.0% |
+| TenneT | 76,768 | 46.3% | 60 | 0.08% | 50.8% |
+| 50Hertz | 50,407 | 30.4% | 449 | 0.89% | 50.6% |
+| Amprion | 29,841 | 18.0% | 0 | 0.00% | 16.0% |
+| TransnetBW | 8,700 | 5.2% | 0 | 0.00% | 14.2% |
 
-Curtailment peaks at hour **11** (average **95 MW** per zone-hour, with hour 1 almost as high). Month-over-month growth is blank for
-January 2025 and **-8.2%** for February. All seven data-quality checks should show PASS.
+Curtailment peaks at hour **12** (average **28 MW** per zone-hour). Month-over-month growth is blank for
+January 2019 and **-16.0%** for February. All seven data-quality checks should show PASS.
+
+> These figures come from the real 2019 data and were computed with pandas. The Verification
+> section and screenshots below predate the switch from synthetic data and have not been re-run
+> in Power BI Desktop.
 
 ## Verification
 
