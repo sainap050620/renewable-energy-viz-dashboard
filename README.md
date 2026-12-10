@@ -45,6 +45,16 @@ Open `Renewable_Energy.pbip` in Power BI Desktop and click **Refresh**. See the
 [Power BI guide](Renewable_PowerBI/README.md) for setup, expected figures and all report pages.
 The committed CSVs in `data/processed/` can be rebuilt with `python -m src.export_powerbi`.
 
+## 📚 Dataset
+
+| | |
+|---|---|
+| **Name** | Open Power System Data "Time series" package: actual solar and wind generation and actual total load per German TSO control area, from the ENTSO-E Transparency Platform |
+| **Source** | https://data.open-power-system-data.org/time_series/ |
+| **Period and grain** | 1 Jan to 31 Dec 2019, hourly (UTC), TenneT, 50Hertz, Amprion, TransnetBW |
+| **License** | CC BY 4.0 (credit ENTSO-E and Open Power System Data) |
+| **In this repo** | `data/raw/opsd_tso_2019.csv` (the extract) and `data/processed/` (Power BI tables). Curtailment is the only modelled field. |
+
 ## 🚀 Quickstart
 
 ```bash
